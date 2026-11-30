@@ -78,7 +78,12 @@ class _OverviewTrendState extends State<OverviewTrend> {
           ],
         ),
         const SizedBox(height: 12),
-        TrendChart(values: widget.history, period: period, title: '总资产趋势'),
+        TrendChart(
+          values: widget.history,
+          period: period,
+          title: '总资产趋势',
+          height: 275,
+        ),
       ],
     ),
   );

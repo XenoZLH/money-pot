@@ -9,12 +9,52 @@ import 'package:money_pot/ledger.dart';
 import 'package:money_pot/ledger_exchange.dart';
 import 'package:money_pot/ledger_store.dart';
 import 'package:money_pot/statistics.dart';
+import 'package:money_pot/trend_chart.dart';
 
 void main() {
   const day = '2026-11-26';
   final demo = Ledger.fromJson(
     jsonDecode(File('fixtures/savings-demo.json').readAsStringSync()),
   );
+
+  testWidgets('zero kinds toggle without changing the shared date axis', (
+    t,
+  ) async {
+    final book = demo.addAsset('支付宝', '空仓', '', '2026-11-01', 0);
+    await t.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: StatisticsPage(ledger: book, day: day),
+          ),
+        ),
+      ),
+    );
+    final link = find.byKey(const ValueKey('source-detail-支付宝'));
+    await t.ensureVisible(link);
+    await t.tap(link);
+    await t.pumpAndSettle();
+    expect(find.text('理财走势'), findsNothing);
+    expect(find.text('空仓走势'), findsNothing);
+    expect(find.text('余额宝走势'), findsOneWidget);
+    final toggle = find.byType(SwitchListTile);
+    await t.ensureVisible(toggle);
+    await t.tap(toggle);
+    await t.pumpAndSettle();
+    expect(find.text('理财走势'), findsOneWidget);
+    expect(find.text('空仓走势'), findsOneWidget);
+    final charts = t.widgetList<TrendChart>(find.byType(TrendChart));
+    expect(charts.map((chart) => chart.period).toSet(), {
+      (start: '2026-02-13', end: day),
+    });
+    expect(
+      charts.singleWhere((c) => c.title == '余额宝走势').values.first.day,
+      '2026-10-22',
+    );
+    await t.tap(toggle);
+    await t.pumpAndSettle();
+    expect(find.text('空仓走势'), findsNothing);
+  });
 
   test(
     'fixture exercises late sources, closed kinds and the last point of the prior month',

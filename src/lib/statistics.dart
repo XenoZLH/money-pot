@@ -168,46 +168,74 @@ class _SourceLink extends StatelessWidget {
   }
 }
 
-class _SourceDetails extends StatelessWidget {
+class _SourceDetails extends StatefulWidget {
   const _SourceDetails({required this.source, required this.day});
   final SourceAnalysis source;
   final String day;
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      leading: const BackButton(key: ValueKey('source-back')),
-      title: Text(source.name),
-    ),
-    body: ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 1050),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text('截至 $day', style: smallLabel),
-                const SizedBox(height: 10),
-                _SourcePanel(source: source, day: day),
-                for (final kind in source.kindHistory.entries) ...[
-                  const SizedBox(height: 14),
-                  BookPanel(
-                    child: TrendChart(
-                      title: '${kind.key}走势',
-                      values: kind.value,
-                      period: (start: kind.value.first.day, end: day),
-                      height: 140,
-                    ),
+  State<_SourceDetails> createState() => _SourceDetailsState();
+}
+
+class _SourceDetailsState extends State<_SourceDetails> {
+  bool hideZero = true;
+
+  @override
+  Widget build(BuildContext context) {
+    final source = widget.source;
+    final day = widget.day;
+    final period = (start: source.history.firstOrNull?.day ?? day, end: day);
+    final visible = source.kindHistory.entries.where(
+      (kind) => !hideZero || kind.value.last.cents != 0,
+    );
+    return Scaffold(
+      appBar: AppBar(
+        leading: const BackButton(key: ValueKey('source-back')),
+        title: Text(source.name),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1050),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text('截至 $day', style: smallLabel),
+                  const SizedBox(height: 10),
+                  _SourcePanel(source: source, day: day),
+                  SwitchListTile(
+                    title: const Text('自动归档'),
+                    subtitle: const Text('隐藏所选日期余额为零的种类曲线'),
+                    value: hideZero,
+                    onChanged: (value) => setState(() => hideZero = value),
                   ),
+                  if (visible.isEmpty)
+                    Text(
+                      source.kindHistory.isEmpty
+                          ? '暂无种类记录'
+                          : '当期余额均为零，关闭自动归档可查看历史走势。',
+                      style: smallLabel,
+                    ),
+                  for (final kind in visible) ...[
+                    const SizedBox(height: 14),
+                    BookPanel(
+                      child: TrendChart(
+                        title: '${kind.key}走势',
+                        values: kind.value,
+                        period: period,
+                        height: 140,
+                      ),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }
 
 class _SourcePanel extends StatelessWidget {

@@ -4,7 +4,7 @@
 
 ## 安装、启动与更新
 
-1. 在 GitHub 仓库的 **Releases** 中打开所需版本，从 **Assets** 下载 `MoneyPot-1.1.1-windows-x64-Setup.exe`。本地构建的安装包位于 `dist/`。
+1. 在 GitHub 仓库的 **Releases** 中打开所需版本，从 **Assets** 下载 `MoneyPot-1.2.0-windows-x64-Setup.exe`。本地构建的安装包位于 `dist/`。
 2. 双击安装包，按中文向导安装，在 Windows 开始菜单搜索「存钱罐」启动。安装使用当前用户权限，运行时可离线使用。
 3. 以后升级时，先保存编辑并关闭应用，再运行新版安装包。账本独立保存在 `%LOCALAPPDATA%\MoneyPot\ledger.json`，升级、卸载和重装均保留。换电脑前，可在「资产总览 → 数据管理」导出完整 JSON，到新电脑上预览并确认恢复。[安装与备份指南](docs/windows-release.md)
 

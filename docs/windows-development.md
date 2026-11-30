@@ -48,7 +48,7 @@ Pop-Location
 
 ```powershell
 .\src\windows\installer\build.ps1
-Get-FileHash .\dist\MoneyPot-1.1.1-windows-x64-Setup.exe -Algorithm SHA256
+Get-FileHash .\dist\MoneyPot-1.2.0-windows-x64-Setup.exe -Algorithm SHA256
 ```
 
 更新版本时修改 `src/pubspec.yaml` 的版本号及构建号。Inno Setup 从编译好的 exe 读取版本号。同一产品沿用安装器的 AppId 与当前用户目录。安装包包含 Flutter 引擎、资源、依赖声明和 VC++ 运行库。本次编译器标注为非商业使用版本。
@@ -56,7 +56,7 @@ Get-FileHash .\dist\MoneyPot-1.1.1-windows-x64-Setup.exe -Algorithm SHA256
 在**没有安装存钱罐**的普通用户 Windows 桌面会话中，用 64 位 PowerShell 执行以下验收。脚本以虚构账本检查窗口金额、主账本和上版备份的哈希，并核对快捷方式与卸载信息。可选的 `-BaselineSetup` 用于验证从旧版升级，`-ZipExe` 接受已解压的旧版可执行文件。
 
 ```powershell
-.\tests\windows\installer.ps1 -UpdateSetup .\dist\MoneyPot-1.1.1-windows-x64-Setup.exe
+.\tests\windows\installer.ps1 -UpdateSetup .\dist\MoneyPot-1.2.0-windows-x64-Setup.exe
 ```
 
 ## 维护入口

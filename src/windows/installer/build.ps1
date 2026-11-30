@@ -5,7 +5,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../../..')).Path
-$flutterCommand = (Get-Command $Flutter -CommandType Application -ErrorAction Stop).Source
+$flutterCommand = (Get-Command $Flutter -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
 $sdk = Split-Path -Parent (Split-Path -Parent $flutterCommand)
 if (!$Compiler) {
     $command = Get-Command ISCC.exe -ErrorAction SilentlyContinue

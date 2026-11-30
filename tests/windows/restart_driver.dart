@@ -86,6 +86,9 @@ Future<void> main() async {
     await driver.scrollIntoView(link);
     await tap(link);
     await driver.waitFor(find.text('活期走势'), timeout: timeout);
+    await driver.scrollIntoView(find.text('自动归档'));
+    await click('自动归档');
+    await driver.waitFor(find.text('活期走势'), timeout: timeout);
     await tap(find.byValueKey('source-back'));
     await tap(find.byValueKey('nav-history'));
     await driver.waitFor(find.text('旧版余额 · 2024-10-01'), timeout: timeout);
