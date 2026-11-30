@@ -1,0 +1,17 @@
+name: money_pot_tests
+publish_to: none
+environment:
+  sdk: ^3.10.0
+dependencies:
+  material_ui: ^1.1.0
+  flutter:
+    sdk: flutter
+  money_pot:
+    path: ../src
+dev_dependencies:
+  flutter_driver:
+    sdk: flutter
+  flutter_test:
+    sdk: flutter
+flutter:
+  uses-material-design: true

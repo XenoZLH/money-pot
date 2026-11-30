@@ -1,0 +1,23 @@
+# Recreated by the Flutter SDK or IDE
+.dart_tool/
+build/
+.flutter-plugins*
+ephemeral/
+.vs/
+.idea/
+.vscode/settings.json
+*.iml
+
+# Distribute release files separately from source
+/dist/
+
+# Local ledgers and private development files
+ledger.json
+ledger.previous.json
+ledger.lock
+ledger.*.tmp
+before-recovery-*/
+.env
+.env.*
+*.pfx
+*.p12

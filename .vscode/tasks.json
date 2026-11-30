@@ -1,0 +1,46 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Money Pot · 准备调试依赖",
+      "dependsOrder": "sequence",
+      "dependsOn": ["Money Pot · 应用依赖", "Money Pot · 测试依赖"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Money Pot · 应用依赖",
+      "type": "dart",
+      "command": "flutter",
+      "args": ["pub", "get", "--offline"],
+      "cwd": "src",
+      "presentation": { "reveal": "silent" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Money Pot · 测试依赖",
+      "type": "dart",
+      "command": "flutter",
+      "args": ["pub", "get", "--offline"],
+      "cwd": "tests",
+      "presentation": { "reveal": "silent" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Money Pot · 准备演示账本",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/tests/windows/prepare_demo.ps1"],
+      "dependsOn": "Money Pot · 准备调试依赖",
+      "problemMatcher": []
+    },
+    {
+      "label": "Money Pot · 运行全部测试",
+      "type": "dart",
+      "command": "flutter",
+      "args": ["test"],
+      "cwd": "tests",
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": []
+    }
+  ]
+}

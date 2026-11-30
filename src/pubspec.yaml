@@ -1,0 +1,15 @@
+name: money_pot
+description: 离线个人资产账本
+publish_to: none
+version: 1.1.1+5
+environment:
+  sdk: ^3.10.0
+dependencies:
+  material_ui: ^1.1.0
+  flutter:
+    sdk: flutter
+dev_dependencies:
+  flutter_driver:
+    sdk: flutter
+flutter:
+  uses-material-design: true

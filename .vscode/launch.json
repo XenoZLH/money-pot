@@ -1,0 +1,26 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Money Pot · Windows",
+      "type": "dart",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/src",
+      "program": "${workspaceFolder}/src/lib/main.dart",
+      "deviceId": "windows",
+      "preLaunchTask": "Money Pot · 准备调试依赖",
+      "toolArgs": ["--no-pub"]
+    },
+    {
+      "name": "Money Pot · 演示账本",
+      "type": "dart",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/src",
+      "program": "${workspaceFolder}/src/lib/main.dart",
+      "deviceId": "windows",
+      "env": { "MONEY_POT_DATA_DIR": "${env:TEMP}/MoneyPot-feature-demo" },
+      "preLaunchTask": "Money Pot · 准备演示账本",
+      "toolArgs": ["--no-pub"]
+    }
+  ]
+}
