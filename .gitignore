@@ -7,6 +7,7 @@ ephemeral/
 .idea/
 .vscode/settings.json
 *.iml
+.DS_Store
 
 # Distribute release files separately from source
 /dist/

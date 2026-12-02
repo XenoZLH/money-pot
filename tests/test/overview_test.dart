@@ -78,6 +78,43 @@ void main() {
       );
     },
   );
+  testWidgets('pencil actions stage a source and asset rename before saving', (
+    t,
+  ) async {
+    var saved = fixture, calls = 0;
+    await t.pumpWidget(
+      MaterialApp(
+        home: Overview(
+          initial: fixture,
+          save: (_, next) async {
+            saved = next;
+            calls++;
+          },
+        ),
+      ),
+    );
+    Future<void> click(Finder target) async {
+      await t.ensureVisible(target);
+      await t.tap(target);
+      await t.pumpAndSettle();
+    }
+
+    await click(find.text('新增记录'));
+    await click(find.byTooltip('来源改名'));
+    await t.enterText(find.byKey(const ValueKey('source-name')), '工资银行');
+    await click(find.text('确定'));
+    await click(find.text('工资银行'));
+    await click(find.byTooltip('资产改名'));
+    await t.enterText(find.byKey(const ValueKey('kind-0')), '储蓄');
+    await t.enterText(find.byKey(const ValueKey('product-0')), '工资卡');
+    await click(find.text('保存'));
+    expect(calls, 0);
+    await click(find.text('保存'));
+    expect(calls, 1);
+    expect(saved.entries, fixture.entries);
+    expect(assetLabel(saved.assets.single), '工资银行 · 储蓄 · 工资卡');
+    expect(saved.updates.single.changes, hasLength(2));
+  });
   testWidgets(
     'removing a source and removing a kind are staged independently',
     (t) async {

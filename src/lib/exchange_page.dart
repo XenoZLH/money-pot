@@ -137,12 +137,14 @@ class _ExchangePageState extends State<ExchangePage> {
                       padding: const EdgeInsets.only(top: 16),
                       child: Semantics(
                         liveRegion: true,
-                        child: SelectableText(
-                          message!,
-                          style: TextStyle(
-                            color: failed
-                                ? Theme.of(context).colorScheme.error
-                                : green,
+                        child: SelectionArea(
+                          child: Text(
+                            message!,
+                            style: TextStyle(
+                              color: failed
+                                  ? Theme.of(context).colorScheme.error
+                                  : green,
+                            ),
                           ),
                         ),
                       ),
@@ -185,7 +187,7 @@ class _RestorePreview extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SelectableText(file.path, style: smallLabel),
+            SelectionArea(child: Text(file.path, style: smallLabel)),
             const SizedBox(height: 16),
             Text(
               '期末总资产　${money(total)}',

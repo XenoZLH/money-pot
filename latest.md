@@ -1,7 +1,11 @@
-# 最新交接 · 2026-11-30
+# 最新交接 · 2026-12-02
 
-当前源码为 Windows 1.2.0+6。每次打开来源详情，自动归档默认开启。种类当前余额按所选账本日期判断；关闭开关即可显示全部历史曲线。所有种类共用该来源的时间范围，新类别首笔记录前留白。首页总资产绘图区由 185 加高至 275 个逻辑像素。
+1.2.0+6 已增加 macOS 通用版。macOS 使用本地应用支持目录保存账本，原生文件对话框可打开 JSON 备份，或导出 JSON 和余额 CSV。
 
-两包静态分析及 32 项测试通过。覆盖已归档种类、在册零余额种类、关闭及重新开启开关、晚加入种类的共享时间轴。账本结构和 Windows 安装器 AppId 沿用上版；保存并退出旧版后，可运行 1.2.0 安装包覆盖更新。
+录入页已可修改来源名称、资产种类和产品名。改名沿用原资产编号与各日期的余额；更新日志记下旧名和新名。两包静态分析与 35 项测试通过。
 
-[安装与更新](docs/windows-release.md) · [运行和构建](docs/windows-development.md) · [阶段日志](docs/dev-log/2026-11-30.md)
+已生成并挂载 `dist/MoneyPot-1.2.0-macos-universal.dmg`，核对 SHA-256、应用签名及两种架构。在 Apple Silicon 上验证启动、导出、恢复和重启，并通过 Rosetta 启动 Intel 切片读取恢复后的账本。
+
+本机用 Flutter 和 Xcode 命令行工具组装了测试版。完整 Xcode 打包路径、GitHub Actions 和 Intel 实机仍待验证。当前 DMG 使用临时签名，尚未进行 Apple 公证。
+
+[macOS 安装与构建](docs/macos-development.md) · [Windows 安装与更新](docs/windows-release.md) · [阶段日志](docs/dev-log/2026-12-02.md)

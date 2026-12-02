@@ -79,7 +79,7 @@ class _BookHomeState extends State<BookHome> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const Text('账本读取失败'),
-                  SelectableText('${result.error}'),
+                  SelectionArea(child: Text('${result.error}')),
                   TextButton(
                     onPressed: () => setState(() => opening = open()),
                     child: const Text('重新读取'),
