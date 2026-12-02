@@ -7,13 +7,27 @@ import 'ledger.dart';
 class LedgerStore {
   LedgerStore(this.directory);
   factory LedgerStore.local() {
-    final custom = Platform.environment['MONEY_POT_DATA_DIR'];
-    if (custom != null && custom.isNotEmpty)
+    final environment = Platform.environment;
+    final custom = environment['MONEY_POT_DATA_DIR'];
+    if (custom != null && custom.isNotEmpty) {
       return LedgerStore(Directory(custom));
-    final local = Platform.environment['LOCALAPPDATA'];
-    if (local == null || local.isEmpty)
-      throw const FileSystemException('无法定位用户数据目录');
-    return LedgerStore(Directory('$local${Platform.pathSeparator}MoneyPot'));
+    }
+    if (Platform.isMacOS) {
+      final home = environment['HOME'];
+      if (home != null && home.isNotEmpty) {
+        return LedgerStore(
+          Directory('$home/Library/Application Support/MoneyPot'),
+        );
+      }
+    } else if (Platform.isWindows) {
+      final local = environment['LOCALAPPDATA'];
+      if (local != null && local.isNotEmpty) {
+        return LedgerStore(
+          Directory('$local${Platform.pathSeparator}MoneyPot'),
+        );
+      }
+    }
+    throw const FileSystemException('无法定位用户数据目录');
   }
   final Directory directory;
   File file(String name) => File.fromUri(directory.absolute.uri.resolve(name));

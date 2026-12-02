@@ -19,12 +19,19 @@ class RecordEditor extends StatefulWidget {
 
 class _RecordEditorState extends State<RecordEditor> {
   late final draft = widget.ledger.draftFor(widget.day);
+  late final initialSources = widget.ledger.draftFor(widget.day).keys.toSet();
+  final renamedSources = <String, String>{};
   final confirmedSources = <String>{};
   String? error;
   bool saving = false;
-  Future<void> addSource() async {
+
+  String displayName(String name) => renamedSources[name] ?? name;
+
+  Future<void> editSourceName([String? source]) async {
     final key = GlobalKey<FormState>();
-    var value = '';
+    final original = source == null ? '' : displayName(source);
+    final knownNames = widget.ledger.sourceNames;
+    var value = original;
     final name = await showDialog<String>(
       context: context,
       builder: (ctx) {
@@ -33,20 +40,31 @@ class _RecordEditorState extends State<RecordEditor> {
         }
 
         return AlertDialog(
-          title: const Text('添加新来源'),
+          title: Text(source == null ? '添加新来源' : '来源改名'),
           content: Form(
             key: key,
             child: TextFormField(
               key: const ValueKey('source-name'),
+              initialValue: original,
               autofocus: true,
               decoration: const InputDecoration(labelText: '来源名称'),
               onChanged: (s) => value = s,
               onFieldSubmitted: (_) => accept(),
-              validator: (s) => (s ?? '').trim().isEmpty
-                  ? '请填写来源名称'
-                  : draft.containsKey(s!.trim())
-                  ? '此来源已存在'
-                  : null,
+              validator: (s) {
+                final candidate = (s ?? '').trim();
+                if (candidate.isEmpty) return '请填写来源名称';
+                if (draft.keys.any(
+                      (key) =>
+                          key != source &&
+                          (key == candidate || displayName(key) == candidate),
+                    ) ||
+                    (initialSources.contains(source) &&
+                        source != candidate &&
+                        knownNames.contains(candidate))) {
+                  return '此来源已存在';
+                }
+                return null;
+              },
             ),
           ),
           actions: [
@@ -54,19 +72,38 @@ class _RecordEditorState extends State<RecordEditor> {
               onPressed: () => Navigator.pop(ctx),
               child: const Text('取消'),
             ),
-            FilledButton(onPressed: accept, child: const Text('添加')),
+            FilledButton(
+              onPressed: accept,
+              child: Text(source == null ? '添加' : '确定'),
+            ),
           ],
         );
       },
     );
-    if (mounted && name != null) setState(() => draft[name] = []);
+    if (!mounted || name == null || name == original) return;
+    setState(() {
+      error = null;
+      if (source == null) {
+        draft[name] = [];
+      } else if (initialSources.contains(source)) {
+        if (source == name) {
+          renamedSources.remove(source);
+        } else {
+          renamedSources[source] = name;
+        }
+      } else {
+        draft[name] = draft.remove(source)!;
+        if (confirmedSources.remove(source)) confirmedSources.add(name);
+      }
+    });
   }
 
   Future<void> configure(String name) async {
     final items = await Navigator.push<List<DraftItem>>(
       context,
       MaterialPageRoute(
-        builder: (_) => SourceEditor(name: name, items: draft[name]!),
+        builder: (_) =>
+            SourceEditor(name: displayName(name), items: draft[name]!),
       ),
     );
     if (mounted && items != null)
@@ -88,6 +125,7 @@ class _RecordEditorState extends State<RecordEditor> {
         widget.day,
         draft,
         confirmedSources: confirmedSources,
+        sourceRenames: renamedSources,
       );
       if (!identical(next, widget.ledger)) await widget.onSave(next);
       if (mounted) Navigator.pop(context, !identical(next, widget.ledger));
@@ -132,7 +170,7 @@ class _RecordEditorState extends State<RecordEditor> {
                   size: 19,
                 ),
               ),
-              title: Text(group.key, style: numberStyle),
+              title: Text(displayName(group.key), style: numberStyle),
               onTap: saving ? null : () => configure(group.key),
               trailing: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -142,10 +180,19 @@ class _RecordEditorState extends State<RecordEditor> {
                     style: numberStyle,
                   ),
                   IconButton(
+                    tooltip: '来源改名',
+                    onPressed: saving ? null : () => editSourceName(group.key),
+                    icon: const Icon(Icons.edit_outlined, size: 18),
+                  ),
+                  IconButton(
                     tooltip: '删除来源',
                     onPressed: saving
                         ? null
-                        : () => setState(() => draft.remove(group.key)),
+                        : () => setState(() {
+                            draft.remove(group.key);
+                            renamedSources.remove(group.key);
+                            confirmedSources.remove(group.key);
+                          }),
                     icon: const Icon(Icons.delete_outline, size: 18),
                   ),
                   const Icon(Icons.chevron_right, size: 18),
@@ -157,7 +204,7 @@ class _RecordEditorState extends State<RecordEditor> {
           style: OutlinedButton.styleFrom(
             minimumSize: const Size.fromHeight(54),
           ),
-          onPressed: saving ? null : addSource,
+          onPressed: saving ? null : editSourceName,
           icon: const Icon(Icons.add),
           label: const Text('添加新来源'),
         ),
@@ -174,10 +221,11 @@ class _RowFields {
       amount = TextEditingController(text: decimal(item.cents));
   final String? id;
   final TextEditingController kind, product, amount;
+  bool editingName = false;
   DraftItem get value => (
     id: id,
-    kind: kind.text.trim(),
-    product: product.text.trim(),
+    kind: id == null || editingName ? kind.text.trim() : kind.text,
+    product: id == null || editingName ? product.text.trim() : product.text,
     cents: parseBalance(amount.text)!,
   );
   void dispose() {
@@ -251,6 +299,13 @@ class _SourceEditorState extends State<SourceEditor> {
                               style: sectionTitle,
                             ),
                           ),
+                          if (r.id != null && !r.editingName)
+                            IconButton(
+                              tooltip: '资产改名',
+                              onPressed: () =>
+                                  setState(() => r.editingName = true),
+                              icon: const Icon(Icons.edit_outlined),
+                            ),
                           IconButton(
                             tooltip: '删除种类',
                             onPressed: () {
@@ -263,16 +318,18 @@ class _SourceEditorState extends State<SourceEditor> {
                           ),
                         ],
                       ),
-                      if (r.id == null) ...[
+                      if (r.id == null || r.editingName) ...[
                         TextFormField(
                           key: ValueKey('kind-$n'),
                           controller: r.kind,
+                          autofocus: r.editingName,
                           decoration: const InputDecoration(labelText: '资产种类'),
                           validator: (s) =>
                               (s ?? '').trim().isEmpty ? '请填写资产种类' : null,
                         ),
                         const SizedBox(height: 8),
                         TextFormField(
+                          key: ValueKey('product-$n'),
                           controller: r.product,
                           decoration: const InputDecoration(
                             labelText: '产品名（可选）',

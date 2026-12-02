@@ -62,6 +62,57 @@ void main() {
     expect(() => checked.commitDraft(first, {}), throwsFormatException);
   });
   test(
+    'renaming keeps IDs, historical balances and the original update log',
+    () {
+      final book = const Ledger.empty()
+          .commitDraft(first, {
+            '银行': [money],
+            '现金': [],
+          })
+          .record(later, {'a1': 25000});
+      const day = '2025-05-10';
+      final draft = book.draftFor(day);
+      draft['银行']![0] = (id: 'a1', kind: '储蓄', product: '工资卡', cents: 12345);
+      final result = book.commitDraft(
+        day,
+        draft,
+        sourceRenames: {'银行': '储蓄银行', '现金': '备用现金'},
+        confirmedSources: {'银行'},
+      );
+      final fresh = Ledger.fromJson(result.toJson());
+      expect(fresh.entries, book.entries);
+      expect(fresh.trend(later), book.trend(later));
+      expect(fresh.assets.single.id, 'a1');
+      expect(fresh.draftFor(first)['储蓄银行']!.single, draft['银行']!.single);
+      expect(fresh.draftFor(first)['备用现金'], isEmpty);
+      expect(fresh.draftFor(later)['储蓄银行']!.single.cents, 25000);
+      expect(fresh.updates.first.changes, book.updates.first.changes);
+      expect(fresh.updates.last.changes, [
+        '来源改名 · 银行 → 储蓄银行',
+        '资产改名 · 储蓄银行 · 活期 → 储蓄银行 · 储蓄 · 工资卡',
+        '来源改名 · 现金 → 备用现金',
+      ]);
+    },
+  );
+  test('renames cannot merge different sources or overlapping assets', () {
+    final book = const Ledger.empty()
+        .commitDraft(first, {
+          '银行': [money],
+          '钱包': [],
+        })
+        .addAsset('银行', '定期', '', later, 30000);
+    final draft = book.draftFor(first);
+    expect(
+      () => book.commitDraft(first, draft, sourceRenames: {'银行': '钱包'}),
+      throwsFormatException,
+    );
+    draft['银行']![0] = (id: 'a1', kind: '定期', product: '', cents: 12345);
+    expect(() => book.commitDraft(first, draft), throwsFormatException);
+
+    final disjoint = book.archive('a1', '2025-05-08');
+    expect(disjoint.commitDraft(first, draft).assets.first.kind, '定期');
+  });
+  test(
     'legacy open is read-only; first save preserves v1 bytes as backup',
     () async {
       final dir = await Directory.systemTemp.createTemp('money-pot-v1-');
